@@ -1,52 +1,33 @@
-# AI-Driven Early Warning System for Sepsis Detection
+# Sepsis prediction from ICU data
 
-## Overview
+Notebooks that try several models for predicting sepsis from hourly ICU measurements in the [PhysioNet 2019 Challenge](https://physionet.org/content/challenge-2019/1.0.0/) data. This is a learning project. It is not a clinical tool and has not been tested in a hospital.
 
-This project introduces an **AI-Driven Real-Time Early Warning System** designed to detect sepsis in ICU patients. By integrating advanced machine learning (ML) and deep learning (DL) techniques, the system focuses on temporal modeling, explainability, and real-time clinical applicability.
-
-## Features
-- **Hybrid ML/DL Models**: Combines Random Forest and Transformer-based architectures for robust and accurate predictions.
-- **Explainability**: Utilizes SHAP and LIME to ensure model transparency and clinician trust.
-- **Real-Time Interface**: Deploys a Gradio-based interactive tool for real-time sepsis risk assessment.
-- **Superior Performance**: Achieves a ROC-AUC score of 0.92 and an F1-score of 0.89.
-
-## Dataset
-The model is trained and validated on the **PhysioNet 2019 Challenge Dataset**, comprising 2.5 million hourly observations across 44 clinical variables from ICU patients.
-
-## Methodology
-1. **Preprocessing**:
-   - Imputation of missing values.
-   - Outlier handling.
-   - Feature scaling and normalization.
-2. **Feature Engineering**:
-   - Dimensionality reduction via PCA.
-   - Key predictors identified: ICULOS, heart rate, respiratory rate, etc.
-3. **Model Development**:
-   - Logistic Regression, Random Forest, XGBoost, LSTM, Conv1D, and Transformer models.
-   - An ensemble model combining Random Forest and Transformer for optimal results.
-4. **Explainable AI**:
-   - SHAP visualizations: summary, dependence, decision, and force plots.
-   - LIME for localized explanations.
-
-## Deployment
-The project leverages **Gradio** for real-time predictions, providing an intuitive interface for ICU settings.
+> Corrected on 30 December 2026. The earlier README gave a ROC-AUC of 0.92 and an F1 of 0.89 for a "hybrid transformer" model. The notebooks do not support those numbers. See "What was wrong" below.
 
 ## Results
-- **Ensemble Model**:
-  - ROC-AUC: 0.92
-  - F1-Score: 0.89
-  - PR-AUC: 0.90
-- **Highlighted Significant Predictors**:
-  - ICU Length of Stay (ICULOS)
-  - Hospital Admission Time (HospAdmTime)
-  - Vital signs such as heart rate and respiratory rate.
 
-## Code Files
-1. **`sepsis_project_train.ipynb`**: Code for preprocessing, exploratory data analysis (EDA), and data cleaning.
-2. **`sepsiscode3_0.ipynb`**: Code for data modeling and evaluation.    
+From `sepsiscode3_0.ipynb`, on 3,737 held-out rows (1,277 with sepsis):
 
-## Future Enhancements
-- Real-time continuous monitoring.
-- Validation across diverse datasets and multi-center studies.
-- Integration of advanced temporal models like Temporal Convolutional Networks (TCNs).
+| Model | Accuracy | F1 (sepsis) | ROC-AUC |
+| --- | --- | --- | --- |
+| Random forest + XGBoost, averaged | 0.80 | 0.70 | 0.861 |
+| Random forest | 0.81 | 0.72 | not printed |
+| XGBoost | 0.77 | 0.65 | not printed |
 
+**Limits**
+
+- The data was cut down to two rows without sepsis for each row with it. In the full data, about 1 row in 100 has sepsis, so real performance would be lower.
+- Rows were split at random. Hours from the same patient can be in both training and test data, which makes scores look better than they are. A fair test would split by patient.
+- Length of stay in the ICU is one of the inputs, and it may carry much of the signal.
+
+## What was wrong
+
+`Sepsishybridmodel.ipynb` prints a ROC-AUC of 1.00 and an F1 of 0.99. **Those scores are not valid.** Extra sepsis rows were generated with SMOTE before the data was split, so near-copies of training rows ended up in the test set.
+
+The model called "transformer" in that notebook is an ordinary dense neural network.
+
+## Files
+
+- `sepsis_project_train.ipynb`: data cleaning
+- `sepsiscode3_0.ipynb`: model comparison, with the results above
+- `Sepsishybridmodel.ipynb`: kept for reference only. Do not use its scores
